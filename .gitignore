@@ -1,0 +1,62 @@
+# Build outputs
+build/
+out/
+cmake-build-*/
+install/
+
+# CPM-managed package cache (managed inside build/, but tolerate top-level cache too)
+.cache/
+.cpm/
+
+# Shader / pipeline / asset caches
+.cache/shaders/
+.cache/pipelines/
+.cache/assets/
+
+# IDE / editor
+.vscode/
+.vs/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Compilation databases / LSP
+compile_commands.json
+.cache/clangd/
+.clangd/
+
+# CMake artifacts dropped at the root by mistake
+CMakeFiles/
+CMakeCache.txt
+Makefile
+cmake_install.cmake
+CTestTestfile.cmake
+
+# Profiling / capture outputs
+*.rdc
+*.nsight-cuprof-report
+*.nsys-rep
+*.qdrep
+
+# Render outputs (samples, scratch). Keep golden EXRs tracked under tests/golden/.
+*.exr
+*.png
+*.jpg
+*.tga
+*.hdr
+!tests/golden/**/*.exr
+
+# Python tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Logs
+*.log
+
+# Claude Code local settings (per-user; not part of the project contract)
+.claude/settings.local.json

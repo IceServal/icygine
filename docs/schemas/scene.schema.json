@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://icygine.local/schemas/scene.schema.json",
+  "title": "icygine scene + render config",
+  "description": "Initial draft schema for icygine scene / render configuration files. Loaders strip // and /* */ comments and trailing commas before parsing. Will evolve with the importer; treat this as the authoritative source for valid fields.",
+  "type": "object",
+  "required": ["scene", "render"],
+  "additionalProperties": false,
+  "properties": {
+    "scene": {
+      "type": "object",
+      "description": "Scene composition. Changing fields here typically forces TLAS rebuild or BLAS rebuild.",
+      "required": ["assets", "instances", "camera"],
+      "additionalProperties": false,
+      "properties": {
+        "assets": {
+          "type": "array",
+          "description": "List of glTF asset files referenced by name from instances.",
+          "items": {
+            "type": "object",
+            "required": ["name", "path"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "description": "Unique name used by instances to reference this asset." },
+              "path": { "type": "string", "description": "Filesystem path to a .gltf or .glb file, resolved relative to the config file." }
+            }
+          }
+        },
+        "instances": {
+          "type": "array",
+          "description": "Scene instances. Each instance places a mesh from a loaded asset with a transform.",
+          "items": {
+            "type": "object",
+            "required": ["asset", "mesh"],
+            "additionalProperties": false,
+            "properties": {
+              "asset": { "type": "string", "description": "Asset name from scene.assets." },
+              "mesh": { "type": "string", "description": "Mesh name within the asset." },
+              "transform": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "translation": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                  "rotation": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4, "description": "Quaternion (x, y, z, w)." },
+                  "scale": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+                }
+              },
+              "material_override": { "type": "string", "description": "Optional override material name; falls back to the asset's material." }
+            }
+          }
+        },
+        "lights": {
+          "type": "array",
+          "description": "Analytic lights. Mesh-area lights are derived from instances tagged with an emissive material, not declared here.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["type", "direction", "intensity"],
+                "additionalProperties": false,
+                "properties": {
+                  "type": { "const": "directional" },
+                  "direction": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                  "intensity": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "RGB radiance." },
+                  "angular_diameter_degrees": { "type": "number", "minimum": 0, "description": "Optional finite solid angle." }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["type", "position", "intensity"],
+                "additionalProperties": false,
+                "properties": {
+                  "type": { "const": "point" },
+                  "position": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                  "intensity": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+                }
+              }
+            ]
+          }
+        },
+        "camera": {
+          "type": "object",
+          "required": ["position", "look_at"],
+          "additionalProperties": false,
+          "properties": {
+            "position": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+            "look_at": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+            "up": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "default": [0, 1, 0] },
+            "fov_y_degrees": { "type": "number", "minimum": 1, "maximum": 179, "default": 50 },
+            "near": { "type": "number", "minimum": 0, "default": 0.01 },
+            "far": { "type": "number", "minimum": 0, "default": 10000 }
+          }
+        }
+      }
+    },
+    "render": {
+      "type": "object",
+      "description": "Render settings. Varying these in batch sweeps does not require BLAS rebuild.",
+      "required": ["pipeline", "output"],
+      "additionalProperties": false,
+      "properties": {
+        "pipeline": {
+          "type": "string",
+          "enum": ["reference", "realtime"],
+          "description": "Selects which Pipeline runs. Can be overridden from the CLI via --pipeline."
+        },
+        "reference": {
+          "type": "object",
+          "description": "Settings for ReferencePathTracerPipeline. Ignored when pipeline != 'reference'.",
+          "additionalProperties": false,
+          "properties": {
+            "max_bounces": { "type": "integer", "minimum": 1, "default": 8 },
+            "russian_roulette_start": { "type": "integer", "minimum": 0, "default": 3 },
+            "spp_per_frame": { "type": "integer", "minimum": 1, "default": 1 },
+            "spp_cap": { "type": "integer", "minimum": 1, "description": "Stop accumulating after this many samples; required in headless mode." },
+            "bsdf_sampling": { "type": "boolean", "default": true },
+            "light_sampling_nee": { "type": "boolean", "default": true },
+            "mis": { "type": "boolean", "default": true }
+          }
+        },
+        "realtime": {
+          "type": "object",
+          "description": "Settings for RealtimeReSTIRPipeline. Ignored when pipeline != 'realtime'.",
+          "additionalProperties": false,
+          "properties": {
+            "restir_di": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "initial_candidates": { "type": "integer", "minimum": 1, "default": 32 },
+                "temporal_reuse": { "type": "boolean", "default": true },
+                "spatial_reuse_passes": { "type": "integer", "minimum": 0, "default": 1 },
+                "spatial_neighbors": { "type": "integer", "minimum": 1, "default": 5 }
+              }
+            },
+            "denoiser": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": { "type": "string", "enum": ["none", "svgf"], "default": "svgf" },
+                "atrous_iterations": { "type": "integer", "minimum": 1, "default": 4 },
+                "temporal_alpha": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.2 }
+              }
+            }
+          }
+        },
+        "tonemap": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": { "type": "string", "enum": ["aces", "reinhard", "linear"], "default": "aces" },
+            "exposure_ev": { "type": "number", "default": 0 }
+          }
+        },
+        "output": {
+          "type": "object",
+          "required": ["resolution"],
+          "additionalProperties": false,
+          "properties": {
+            "resolution": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 1 },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "[width, height] in pixels."
+            },
+            "save_exr": { "type": "string", "description": "Default Save-EXR output path. Optional; the ImGui button uses this if set." },
+            "save_sidecar_json": { "type": "boolean", "default": true, "description": "Write a sidecar .json alongside the EXR with the full settings used." }
+          }
+        }
+      }
+    }
+  }
+}

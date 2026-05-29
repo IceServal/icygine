@@ -1,0 +1,39 @@
+# Force LF line endings across platforms for textual sources.
+* text=auto eol=lf
+
+# Explicit text formats
+*.cpp     text eol=lf
+*.hpp     text eol=lf
+*.cc      text eol=lf
+*.cxx     text eol=lf
+*.h       text eol=lf
+*.c       text eol=lf
+*.inl     text eol=lf
+*.slang   text eol=lf
+*.glsl    text eol=lf
+*.md      text eol=lf
+*.txt     text eol=lf
+*.json    text eol=lf
+*.jsonc   text eol=lf
+*.yaml    text eol=lf
+*.yml     text eol=lf
+*.toml    text eol=lf
+*.py      text eol=lf
+*.sh      text eol=lf
+*.cmake   text eol=lf
+CMakeLists.txt text eol=lf
+
+# Binaries
+*.exr     binary
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.tga     binary
+*.hdr     binary
+*.gltf    text eol=lf
+*.glb     binary
+*.bin     binary
+*.ktx     binary
+*.ktx2    binary
+*.spv     binary
+*.dds     binary

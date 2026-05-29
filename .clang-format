@@ -1,0 +1,65 @@
+---
+# icygine C++ formatting.
+# Based on LLVM with project-specific overrides; see docs/coding-standards.md.
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++20
+
+ColumnLimit: 120
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+
+PointerAlignment: Left
+ReferenceAlignment: Left
+DerivePointerAlignment: false
+
+NamespaceIndentation: None
+CompactNamespaces: false
+FixNamespaceComments: true
+
+AccessModifierOffset: -4
+EmptyLineBeforeAccessModifier: LogicalBlock
+
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortLambdasOnASingleLine: Inline
+AllowShortCaseLabelsOnASingleLine: false
+
+BreakBeforeBraces: Attach
+BreakConstructorInitializers: BeforeColon
+BreakInheritanceList: BeforeColon
+PackConstructorInitializers: NextLine
+
+AlwaysBreakTemplateDeclarations: Yes
+
+SpaceAfterTemplateKeyword: true
+SpaceBeforeCpp11BracedList: false
+SpaceBeforeRangeBasedForLoopColon: true
+SpaceInEmptyParentheses: false
+
+IncludeBlocks: Regroup
+SortIncludes: CaseSensitive
+IncludeCategories:
+  - Regex:           '^"icy/'
+    Priority:        1
+  - Regex:           '^"(rhi|shader|scene|render|app)/'
+    Priority:        2
+  - Regex:           '^"'
+    Priority:        3
+  - Regex:           '^<vulkan/'
+    Priority:        4
+  - Regex:           '^<volk\.h>'
+    Priority:        4
+  - Regex:           '^<vk_mem_alloc\.h>'
+    Priority:        4
+  - Regex:           '^<slang.*'
+    Priority:        4
+  - Regex:           '^<(glm|GLFW|imgui|cgltf|tinyexr|nlohmann).*'
+    Priority:        5
+  - Regex:           '^<.*\.h>'
+    Priority:        6
+  - Regex:           '^<.*'
+    Priority:        7
+...
